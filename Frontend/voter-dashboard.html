@@ -551,6 +551,7 @@
       card.innerHTML = `
         <div class="card-top">
           <div class="event-dates">
+            <div style="font-size:0.95rem;font-weight:700;color:#1a2038;margin-bottom:4px">${ev.name || 'Unnamed Event'}</div>
             <div><strong>Start</strong> ${fmtDate(ev.startDate)}</div>
             <div><strong>End&nbsp;&nbsp;</strong> ${fmtDate(ev.endDate)}</div>
           </div>
@@ -594,7 +595,7 @@
     selections   = {};
 
     document.getElementById('voteEventTitle').textContent =
-      `${(ev.positions || []).length} Position${(ev.positions || []).length !== 1 ? 's' : ''}`;
+      ev.name || `${(ev.positions || []).length} Position${(ev.positions || []).length !== 1 ? 's' : ''}`;
     document.getElementById('voteEventDates').textContent =
       `${fmtDate(ev.startDate)} → ${fmtDate(ev.endDate)}`;
 

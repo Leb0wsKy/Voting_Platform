@@ -571,6 +571,15 @@
 
     <div id="formAlert" class="alert"></div>
 
+    <!-- 0 · Event Name -->
+    <div class="card">
+      <div class="card-title">Event Name</div>
+      <div class="field">
+        <label for="eventName">Election name</label>
+        <input type="text" id="eventName" placeholder="e.g. SUP'COM IEEE Board Elections 2026" maxlength="120" />
+      </div>
+    </div>
+
     <!-- 1 · Schedule -->
     <div class="card">
       <div class="card-title">Schedule</div>
@@ -763,6 +772,7 @@
         card.innerHTML = `
           <div class="event-card-header">
             <div class="event-dates">
+              <div style="font-size:0.95rem;font-weight:700;color:#1a2038;margin-bottom:4px">${ev.name || 'Unnamed Event'}</div>
               <span><strong>Start</strong> ${fmtDate(ev.startDate)}</span>
               <span><strong>End</strong> &nbsp;&nbsp;${fmtDate(ev.endDate)}</span>
             </div>
@@ -968,6 +978,8 @@
       editMode    = null;
       editEventId = null;
       document.getElementById('formTitle').textContent          = 'New Voting Event';
+      document.getElementById('eventName').value                 = '';
+      document.getElementById('eventName').disabled              = false;
       document.getElementById('startDate').value                = '';
       document.getElementById('startDate').disabled             = false;
       document.getElementById('startDate').style.opacity        = '';
@@ -988,6 +1000,7 @@
       editEventId = ev.id;
 
       document.getElementById('formTitle').textContent      = 'Modify Event';
+      document.getElementById('eventName').value            = ev.name || '';
       document.getElementById('votersList').innerHTML       = '';
       document.getElementById('positionsList').innerHTML    = '';
       document.getElementById('submitEventBtn').textContent = 'Save Changes';
@@ -1020,12 +1033,14 @@
     document.getElementById('submitEventBtn').addEventListener('click', async () => {
       hideAlert();
 
+      const eventName = document.getElementById('eventName').value.trim();
       const startDate = document.getElementById('startDate').value;
       const endDate   = document.getElementById('endDate').value;
 
       if (!endDate) return showAlert('Please fill in the end date/time.');
 
       if (editMode !== 'restricted') {
+        if (!eventName) return showAlert('Please enter an event name.');
         if (!startDate) return showAlert('Please fill in the start date/time.');
         if (!validateDates()) return showAlert('End date must be after start date.');
       }
@@ -1068,7 +1083,7 @@
         let res;
         if (editMode) {
           const payload = { endDate, voters };
-          if (editMode === 'full') { payload.startDate = startDate; payload.positions = positions; }
+          if (editMode === 'full') { payload.name = eventName; payload.startDate = startDate; payload.positions = positions; }
           res = await fetch(`${BACKEND}/api/events/${editEventId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -1078,7 +1093,7 @@
           res = await fetch(`${BACKEND}/api/events`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ startDate, endDate, voters, positions }),
+            body: JSON.stringify({ name: eventName, startDate, endDate, voters, positions }),
           });
         }
 

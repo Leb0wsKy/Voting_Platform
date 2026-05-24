@@ -45,7 +45,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-function buildVoterEmail(voterName, startStr, endStr) {
+function buildVoterEmail(voterName, eventName, startStr, endStr, platformUrl) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"/></head>
@@ -55,14 +55,20 @@ function buildVoterEmail(voterName, startStr, endStr) {
       <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e0e0e0">
         <tr><td style="background:#1a237e;padding:28px 32px">
           <div style="font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:0.04em">IEEE Voting System</div>
+          <div style="font-size:0.85rem;color:#9fa8da;margin-top:4px">${eventName}</div>
         </td></tr>
         <tr><td style="padding:32px">
           <p style="margin:0 0 8px;font-size:0.95rem;color:#333">Dear <strong>${voterName}</strong>,</p>
           <p style="margin:0 0 20px;font-size:0.88rem;color:#555;line-height:1.6">
-            You have been registered as an eligible voter for an upcoming election.
+            You have been registered as an eligible voter for the election
+            <strong>&ldquo;${eventName}&rdquo;</strong>.
             Please find the voting period details below.
           </p>
           <table width="100%" style="background:#f8f8f8;border-radius:8px;padding:16px;border:1px solid #eee" cellpadding="0" cellspacing="0">
+            <tr>
+              <td style="font-size:0.82rem;color:#888;padding:4px 0">Election</td>
+              <td style="font-size:0.82rem;color:#333;font-weight:600;text-align:right;padding:4px 0">${eventName}</td>
+            </tr>
             <tr>
               <td style="font-size:0.82rem;color:#888;padding:4px 0">Voting opens</td>
               <td style="font-size:0.82rem;color:#333;font-weight:600;text-align:right;padding:4px 0">${startStr}</td>
@@ -72,6 +78,14 @@ function buildVoterEmail(voterName, startStr, endStr) {
               <td style="font-size:0.82rem;color:#333;font-weight:600;text-align:right;padding:4px 0">${endStr}</td>
             </tr>
           </table>
+          <div style="text-align:center;margin:28px 0 8px">
+            <a href="${platformUrl}" target="_blank"
+               style="display:inline-block;background:#1a237e;color:#fff;text-decoration:none;
+                      padding:12px 32px;border-radius:8px;font-size:0.88rem;font-weight:600;
+                      letter-spacing:0.03em">
+              Go to Voting Platform &rarr;
+            </a>
+          </div>
           <p style="margin:24px 0 0;font-size:0.82rem;color:#aaa">
             If you believe you received this email by mistake, please disregard it.
           </p>
@@ -171,9 +185,12 @@ function authenticate(req, res, next) {
 // ── POST /api/events ──────────────────────────────────────────────────────────
 app.post('/api/events', authenticate, async (req, res) => {
   try {
-    const { startDate, endDate, voters, positions } = req.body;
+    const { name, startDate, endDate, voters, positions } = req.body;
 
     // Basic validation
+    if (!name || !name.trim()) {
+      return res.status(400).json({ error: 'Event name is required.' });
+    }
     if (!startDate || !endDate) {
       return res.status(400).json({ error: 'Start and end date are required.' });
     }
@@ -188,6 +205,7 @@ app.post('/api/events', authenticate, async (req, res) => {
     }
 
     const eventRef = await db.collection('events').add({
+      name: name.trim(),
       startDate: new Date(startDate),
       endDate: new Date(endDate),
       voters,
@@ -219,7 +237,7 @@ app.get('/api/events', authenticate, async (req, res) => {
 app.put('/api/events/:id', authenticate, async (req, res) => {
   try {
     const { id } = req.params;
-    const { startDate, endDate, voters, positions } = req.body;
+    const { name, startDate, endDate, voters, positions } = req.body;
 
     if (!endDate) {
       return res.status(400).json({ error: 'End date is required.' });
@@ -241,7 +259,8 @@ app.put('/api/events/:id', authenticate, async (req, res) => {
     if (Array.isArray(voters)) updates.voters = voters;
 
     if (!isOngoing) {
-      // Full update — start date and positions are also modifiable
+      // Full update — start date, name and positions are also modifiable
+      if (name && name.trim()) updates.name = name.trim();
       if (startDate) {
         if (new Date(endDate) <= new Date(startDate)) {
           return res.status(400).json({ error: 'End date must be after start date.' });
@@ -269,6 +288,11 @@ app.post('/api/events/:id/notify', authenticate, async (req, res) => {
     const voters = ev.voters || [];
     if (!voters.length) return res.status(400).json({ error: 'No voters registered for this event.' });
 
+    const platformUrl = process.env.FRONTEND_ORIGIN && process.env.FRONTEND_ORIGIN !== '*'
+      ? process.env.FRONTEND_ORIGIN
+      : 'https://ieee-voting.vercel.app';
+    const eventName = ev.name || 'IEEE Election';
+
     const toDate = (v) => v?.toDate ? v.toDate() : new Date(v);
     const fmt = (d) => d.toLocaleString('en-GB', {
       day: '2-digit', month: 'short', year: 'numeric',
@@ -287,7 +311,7 @@ app.post('/api/events/:id/notify', authenticate, async (req, res) => {
           from: `"IEEE Voting System" <${process.env.EMAIL_FROM}>`,
           to: voter.email,
           subject: 'You are invited to vote — IEEE Election',
-          html: buildVoterEmail(voter.name || voter.email, startStr, endStr),
+          html: buildVoterEmail(voter.name || voter.email, eventName, startStr, endStr, platformUrl),
         });
         sent++;
       } catch (e) {

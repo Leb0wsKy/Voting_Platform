@@ -11,8 +11,9 @@ voting-c276e-firebase-adminsdk-fbsvc-8cc28a02fb.json
 */node_modules/
 node_modules/
 
-# Seed script (contains seeded credentials)
+# Seed script (contains seeded credentials) + deploy helper (not needed in repo)
 */seed.js
+*/set-heroku-env.js
 
 # OS
 .DS_Store
