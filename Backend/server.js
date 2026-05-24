@@ -583,6 +583,7 @@ app.get('/api/voter/events', authenticateVoter, async (req, res) => {
 
       myEvents.push({
         id:        doc.id,
+        name:      ev.name || '',
         startDate: ev.startDate,
         endDate:   ev.endDate,
         positions: ev.positions || [],
