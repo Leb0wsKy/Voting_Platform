@@ -5,5 +5,5 @@
 // For local development: 'http://localhost:3001'
 // ─────────────────────────────────────────────────────────────────────────────
 const CONFIG = {
-  BACKEND: 'https://YOUR_APP_NAME.herokuapp.com'
+  BACKEND: 'https://ieee-voting-backend-dcc183d00bfd.herokuapp.com/'
 };
