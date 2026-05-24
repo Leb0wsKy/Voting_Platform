@@ -1,0 +1,451 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEEE Voting System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e8f0fe 0%, #f4f7ff 50%, #dbeafe 100%);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #1a2038;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #dce8fa;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 2.4rem 2.2rem 2rem;
+      box-shadow: 0 4px 24px rgba(21,101,192,0.10), 0 1px 4px rgba(21,101,192,0.06);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+    }
+    .logo img { height: 70px; width: auto; }
+
+    .divider { height: 1px; background: #e8f0fe; margin: 0 -2.2rem 1.6rem; }
+
+    /* tabs */
+    .tabs {
+      display: flex;
+      background: #f4f7ff;
+      border: 1.5px solid #dce8fa;
+      border-radius: 9px;
+      padding: 3px;
+      margin-bottom: 1.8rem;
+    }
+    .tab {
+      flex: 1; padding: 0.5rem;
+      text-align: center;
+      font-size: 0.84rem; font-weight: 600;
+      color: #9aabcc; border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      user-select: none;
+    }
+    .tab.active { background: #ffffff; color: #1565c0; box-shadow: 0 1px 4px rgba(21,101,192,0.12); }
+
+    /* views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* fields */
+    .field { margin-bottom: 1.1rem; }
+    label  { display: block; font-size: 0.78rem; color: #4a5a8a; margin-bottom: 0.42rem; letter-spacing: 0.03em; font-weight: 600; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"] {
+      width: 100%;
+      background: #f4f7ff;
+      border: 1.5px solid #c5d5f0;
+      border-radius: 8px;
+      color: #1a2038;
+      padding: 0.66rem 0.9rem;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    input:focus { border-color: #1565c0; box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
+    input::placeholder { color: #b0bcd8; }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 2.6rem; }
+    .pw-toggle {
+      position: absolute; right: 0.75rem; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; color: #9aabcc;
+      font-size: 1rem; cursor: pointer; padding: 0; line-height: 1;
+    }
+    .pw-toggle:hover { color: #1565c0; }
+
+    /* password strength */
+    .pw-strength { display: flex; gap: 4px; margin-top: 6px; height: 3px; }
+    .pw-strength span { flex: 1; background: #e8f0fe; border-radius: 99px; transition: background 0.2s; }
+    .pw-strength[data-level="1"] span:nth-child(1) { background: #ef5350; }
+    .pw-strength[data-level="2"] span:nth-child(-n+2) { background: #ffa726; }
+    .pw-strength[data-level="3"] span:nth-child(-n+3) { background: #26a69a; }
+    .pw-strength[data-level="4"] span { background: #1565c0; }
+
+    /* OTP */
+    .otp-boxes { display: flex; gap: 0.5rem; justify-content: center; margin: 0.4rem 0 0.2rem; }
+    .otp-boxes input {
+      width: 46px; text-align: center;
+      font-size: 1.3rem; font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.55rem 0; border-radius: 8px;
+    }
+    .otp-hint { text-align: center; font-size: 0.77rem; color: #9aabcc; margin-top: 0.6rem; }
+    .otp-hint a { color: #1565c0; cursor: pointer; text-decoration: none; }
+    .otp-hint a:hover { text-decoration: underline; }
+    .otp-hint a.disabled { color: #c5d5f0; pointer-events: none; }
+    #otpCountdown { color: #6b7db3; }
+
+    .step-info { font-size: 0.8rem; color: #9aabcc; margin-bottom: 1.4rem; }
+    .step-info strong { color: #1565c0; }
+
+    /* alert */
+    .alert {
+      font-size: 0.8rem; border-radius: 8px;
+      padding: 0.6rem 0.85rem; margin-bottom: 1rem; display: none;
+    }
+    .alert.error   { background: #fef2f2; color: #c62828; border: 1px solid #fca5a5; display: block; }
+    .alert.success { background: #f0fdf4; color: #2e7d32; border: 1px solid #86efac; display: block; }
+
+    /* button */
+    .btn {
+      width: 100%; padding: 0.72rem;
+      background: #1565c0; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 0.92rem; font-weight: 600;
+      cursor: pointer; margin-top: 0.6rem;
+      transition: background 0.18s, box-shadow 0.18s;
+      letter-spacing: 0.02em;
+    }
+    .btn:hover:not(:disabled) { background: #0d47a1; box-shadow: 0 4px 12px rgba(21,101,192,0.30); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-size: 0.78rem; color: #9aabcc; cursor: pointer;
+      margin-bottom: 1.4rem;
+      background: none; border: none; padding: 0;
+    }
+    .back-link:hover { color: #1565c0; }
+
+    .footer-note { text-align: center; font-size: 0.74rem; color: #b0bcd8; margin-top: 1.6rem; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <img src="../IEEE LOGO nouveau bleu.png" alt="SUP'COM IEEE Student Branch" />
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="tabs">
+    <div class="tab active" id="tabLogin"  onclick="switchTab('login')">Sign In</div>
+    <div class="tab"        id="tabSignup" onclick="switchTab('signup')">Create Account</div>
+  </div>
+
+  <!-- Sign In -->
+  <div class="view active" id="viewLogin">
+    <div class="alert" id="loginAlert"></div>
+    <div class="field">
+      <label for="loginId">Email</label>
+      <input type="text" id="loginId" placeholder="voter@email.com" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="loginPassword" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password" />
+        <button class="pw-toggle" type="button" onclick="togglePw('loginPassword', this)">&#128065;</button>
+      </div>
+    </div>
+    <button class="btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+  </div>
+
+  <!-- Signup step 1 -->
+  <div class="view" id="viewSignup">
+    <div class="alert" id="signupAlert"></div>
+    <div class="field">
+      <label for="signupName">Full name</label>
+      <input type="text" id="signupName" placeholder="Your name" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="signupEmail">Email address</label>
+      <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="signupPassword">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="signupPassword" placeholder="Min. 8 characters"
+               autocomplete="new-password" oninput="checkStrength(this.value)" />
+        <button class="pw-toggle" type="button" onclick="togglePw('signupPassword', this)">&#128065;</button>
+      </div>
+      <div class="pw-strength" id="pwStrength" data-level="0">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="signupConfirm">Confirm password</label>
+      <div class="pw-wrap">
+        <input type="password" id="signupConfirm" placeholder="Repeat password" autocomplete="new-password" />
+        <button class="pw-toggle" type="button" onclick="togglePw('signupConfirm', this)">&#128065;</button>
+      </div>
+    </div>
+    <button class="btn" id="signupBtn" onclick="doSendOtp()">Continue &rarr;</button>
+  </div>
+
+  <!-- Signup step 2 (OTP) -->
+  <div class="view" id="viewOtp">
+    <button class="back-link" onclick="backToSignup()">&#8592; Back</button>
+    <div class="step-info">A 6-digit code was sent to <strong id="otpEmailLabel">&#8212;</strong></div>
+    <div class="alert" id="otpAlert"></div>
+    <label style="text-align:center;display:block">Enter verification code</label>
+    <div class="otp-boxes">
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+    </div>
+    <div class="otp-hint">
+      <span id="otpCountdown">Expires in 10:00</span>
+      &nbsp;&middot;&nbsp;
+      <a id="resendLink" class="disabled" onclick="doResendOtp()">Resend code</a>
+    </div>
+    <button class="btn" id="otpBtn" onclick="doSignup()" style="margin-top:1.2rem">Create Account</button>
+  </div>
+
+  <div class="footer-note">SUP'COM IEEE Student Branch | Voting Portal</div>
+</div>
+
+<script src="config.js"></script>
+<script>
+  const BACKEND = CONFIG.BACKEND;
+
+  if (localStorage.getItem('adminToken')) window.location.href = 'dashboard.html';
+  if (localStorage.getItem('voterToken')) window.location.href = 'voter-dashboard.html';
+
+  function switchTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+    showView(tab === 'login' ? 'viewLogin' : 'viewSignup');
+  }
+  function showView(id) {
+    ['viewLogin','viewSignup','viewOtp'].forEach(v =>
+      document.getElementById(v).classList.toggle('active', v === id)
+    );
+  }
+
+  function setAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.className = 'alert ' + (type || 'error');
+  }
+  function clearAlert(id) {
+    const el = document.getElementById(id);
+    el.className = 'alert'; el.textContent = '';
+  }
+
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const show  = input.type === 'password';
+    input.type  = show ? 'text' : 'password';
+    btn.textContent = show ? String.fromCodePoint(0x1F648) : String.fromCodePoint(0x1F441);
+  }
+  function checkStrength(val) {
+    let level = 0;
+    if (val.length >= 8)           level++;
+    if (/[A-Z]/.test(val))         level++;
+    if (/[0-9]/.test(val))         level++;
+    if (/[^A-Za-z0-9]/.test(val)) level++;
+    document.getElementById('pwStrength').dataset.level = level;
+  }
+
+  // OTP boxes
+  const otpBoxes = document.querySelectorAll('.otp-box');
+  otpBoxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      if (box.value.length > 1) box.value = box.value.slice(-1);
+      if (box.value && i < otpBoxes.length - 1) otpBoxes[i + 1].focus();
+    });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !box.value && i > 0) otpBoxes[i - 1].focus();
+    });
+    box.addEventListener('paste', e => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text').match(/\d/g) || []).slice(0, 6);
+      digits.forEach((d, j) => { if (otpBoxes[i + j]) otpBoxes[i + j].value = d; });
+      otpBoxes[Math.min(i + digits.length, otpBoxes.length - 1)].focus();
+    });
+  });
+  function getOtpValue() { return Array.from(otpBoxes).map(b => b.value).join(''); }
+
+  // OTP countdown
+  let countdownInterval = null;
+  function startCountdown(seconds) {
+    clearInterval(countdownInterval);
+    document.getElementById('resendLink').classList.add('disabled');
+    const el = document.getElementById('otpCountdown');
+    let remaining = seconds || 600;
+    const tick = () => {
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      el.textContent = 'Expires in ' + m + ':' + s;
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        el.textContent = 'Code expired';
+        document.getElementById('resendLink').classList.remove('disabled');
+      }
+      remaining--;
+    };
+    tick();
+    countdownInterval = setInterval(tick, 1000);
+  }
+
+  // Sign In
+  async function doLogin() {
+    clearAlert('loginAlert');
+    const identifier = document.getElementById('loginId').value.trim();
+    const password   = document.getElementById('loginPassword').value;
+    if (!identifier || !password) { setAlert('loginAlert', 'Please fill in all fields.'); return; }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Signing in...';
+    try {
+      const res  = await fetch(BACKEND + '/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: identifier, password: password }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('loginAlert', data.error || 'Invalid credentials.'); return; }
+
+      if (data.role === 'admin') {
+        localStorage.setItem('adminToken',    data.token);
+        localStorage.setItem('adminUsername', data.username);
+        window.location.href = 'dashboard.html';
+      } else {
+        localStorage.setItem('voterToken', data.token);
+        localStorage.setItem('voterName',  data.name);
+        localStorage.setItem('voterEmail', data.email);
+        window.location.href = 'voter-dashboard.html';
+      }
+    } catch(e) {
+      setAlert('loginAlert', 'Could not reach the server. Is the backend running?');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Sign In';
+    }
+  }
+  document.getElementById('loginPassword').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  // Send OTP
+  let pendingSignup = {};
+  async function doSendOtp() {
+    clearAlert('signupAlert');
+    const name    = document.getElementById('signupName').value.trim();
+    const email   = document.getElementById('signupEmail').value.trim();
+    const password  = document.getElementById('signupPassword').value;
+    const confirm   = document.getElementById('signupConfirm').value;
+    if (!name || !email || !password || !confirm) { setAlert('signupAlert', 'Please fill in all fields.'); return; }
+    if (password.length < 8) { setAlert('signupAlert', 'Password must be at least 8 characters.'); return; }
+    if (password !== confirm) { setAlert('signupAlert', 'Passwords do not match.'); return; }
+
+    const btn = document.getElementById('signupBtn');
+    btn.disabled = true; btn.textContent = 'Sending code...';
+    try {
+      const res  = await fetch(BACKEND + '/api/voter/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('signupAlert', data.error || 'Failed to send OTP.'); return; }
+      pendingSignup = { name: name, email: email, password: password };
+      document.getElementById('otpEmailLabel').textContent = email;
+      otpBoxes.forEach(function(b) { b.value = ''; });
+      clearAlert('otpAlert');
+      showView('viewOtp');
+      otpBoxes[0].focus();
+      startCountdown(600);
+    } catch(e) {
+      setAlert('signupAlert', 'Could not reach the server.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Continue \u2192';
+    }
+  }
+
+  // Resend OTP
+  async function doResendOtp() {
+    clearAlert('otpAlert');
+    try {
+      const res  = await fetch(BACKEND + '/api/voter/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pendingSignup.email }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('otpAlert', data.error || 'Failed to resend.'); return; }
+      otpBoxes.forEach(function(b) { b.value = ''; });
+      otpBoxes[0].focus();
+      setAlert('otpAlert', 'A new code has been sent.', 'success');
+      startCountdown(600);
+    } catch(e) {
+      setAlert('otpAlert', 'Could not reach the server.');
+    }
+  }
+
+  // Complete signup
+  async function doSignup() {
+    clearAlert('otpAlert');
+    const otp = getOtpValue();
+    if (otp.length !== 6) { setAlert('otpAlert', 'Please enter the full 6-digit code.'); return; }
+    const btn = document.getElementById('otpBtn');
+    btn.disabled = true; btn.textContent = 'Verifying...';
+    try {
+      const res  = await fetch(BACKEND + '/api/voter/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: pendingSignup.name, email: pendingSignup.email, password: pendingSignup.password, otp: otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('otpAlert', data.error || 'Signup failed.'); return; }
+      clearInterval(countdownInterval);
+      localStorage.setItem('voterToken', data.token);
+      localStorage.setItem('voterName',  data.name);
+      localStorage.setItem('voterEmail', data.email);
+      window.location.href = 'voter-dashboard.html';
+    } catch(e) {
+      setAlert('otpAlert', 'Could not reach the server.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Create Account';
+    }
+  }
+
+  function backToSignup() {
+    clearInterval(countdownInterval);
+    showView('viewSignup');
+  }
+</script>
+</body>
+</html>

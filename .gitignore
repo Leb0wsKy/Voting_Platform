@@ -1,0 +1,19 @@
+# Environment secrets — NEVER commit
+.env
+Backend/.env
+*.env
+
+# Firebase service account key files (contain private keys)
+*firebase-adminsdk*.json
+voting-c276e-firebase-adminsdk-fbsvc-8cc28a02fb.json
+
+# Dependencies
+*/node_modules/
+node_modules/
+
+# Seed script (contains seeded credentials)
+*/seed.js
+
+# OS
+.DS_Store
+Thumbs.db

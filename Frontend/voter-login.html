@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"/>
+<meta http-equiv="refresh" content="0;url=index.html"/>
+</head><body></body></html>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0d0d0d;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: #161616;
+      border: 1px solid #222;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 2.2rem 2rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.8rem;
+    }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #1a237e;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .logo-text { font-size: 0.92rem; font-weight: 600; color: #fff; }
+    .logo-sub  { font-size: 0.75rem; color: #444; margin-top: 0.1rem; }
+
+    /* ── Tab toggle ── */
+    .tabs {
+      display: flex;
+      background: #0d0d0d;
+      border: 1px solid #222;
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 1.8rem;
+    }
+    .tab {
+      flex: 1;
+      padding: 0.48rem;
+      text-align: center;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: #555;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      user-select: none;
+    }
+    .tab.active { background: #222; color: #fff; }
+
+    /* ── Form ── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .field { margin-bottom: 1rem; }
+    label  { display: block; font-size: 0.78rem; color: #666; margin-bottom: 0.4rem; }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"] {
+      width: 100%;
+      background: #0d0d0d;
+      border: 1px solid #2a2a2a;
+      border-radius: 7px;
+      color: #e0e0e0;
+      padding: 0.62rem 0.85rem;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+    input:focus { border-color: #4f8ef7; }
+    input.error { border-color: #e57373; }
+
+    /* password wrapper */
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 2.6rem; }
+    .pw-toggle {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #444;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .pw-toggle:hover { color: #aaa; }
+
+    /* password strength */
+    .pw-strength { display: flex; gap: 4px; margin-top: 6px; height: 3px; }
+    .pw-strength span {
+      flex: 1;
+      background: #222;
+      border-radius: 99px;
+      transition: background 0.2s;
+    }
+    .pw-strength[data-level="1"] span:nth-child(1) { background: #e57373; }
+    .pw-strength[data-level="2"] span:nth-child(-n+2) { background: #ffb74d; }
+    .pw-strength[data-level="3"] span:nth-child(-n+3) { background: #73e59a; }
+    .pw-strength[data-level="4"] span { background: #43a047; }
+
+    /* OTP input */
+    .otp-boxes {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin: 0.4rem 0 0.2rem;
+    }
+    .otp-boxes input {
+      width: 46px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.55rem 0;
+      border-radius: 8px;
+    }
+
+    /* OTP hint */
+    .otp-hint {
+      text-align: center;
+      font-size: 0.77rem;
+      color: #444;
+      margin-top: 0.6rem;
+    }
+    .otp-hint a {
+      color: #4f8ef7;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .otp-hint a:hover { text-decoration: underline; }
+    .otp-hint a.disabled { color: #333; pointer-events: none; }
+
+    /* countdown */
+    #otpCountdown { color: #555; }
+
+    /* step indicator */
+    .step-info {
+      font-size: 0.8rem;
+      color: #555;
+      margin-bottom: 1.4rem;
+    }
+    .step-info strong { color: #888; }
+
+    /* alert */
+    .alert {
+      font-size: 0.8rem;
+      border-radius: 7px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .alert.error   { background: #2a1515; color: #e57373; border: 1px solid #3a1a1a; display: block; }
+    .alert.success { background: #122a1a; color: #73e59a; border: 1px solid #1a5c2a; display: block; }
+
+    /* submit button */
+    .btn {
+      width: 100%;
+      padding: 0.65rem;
+      background: #4f8ef7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.4rem;
+      transition: background 0.18s, opacity 0.18s;
+    }
+    .btn:hover:not(:disabled) { background: #3a7ae8; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* back link */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      color: #555;
+      cursor: pointer;
+      margin-bottom: 1.4rem;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .back-link:hover { color: #aaa; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #1e1e1e;
+      margin: 1.4rem 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: #333;
+      margin-top: 1.4rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🗳</div>
+    <div>
+      <div class="logo-text">IEEE Voting System</div>
+      <div class="logo-sub">Voter Portal</div>
+    </div>
+  </div>
+
+  <!-- Tab toggle -->
+  <div class="tabs">
+    <div class="tab active" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+    <div class="tab"        id="tabSignup" onclick="switchTab('signup')">Create Account</div>
+  </div>
+
+  <!-- ── Login view ── -->
+  <div class="view active" id="viewLogin">
+    <div class="alert" id="loginAlert"></div>
+    <div class="field">
+      <label for="loginEmail">Email address</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
+        <button class="pw-toggle" type="button" onclick="togglePw('loginPassword', this)">👁</button>
+      </div>
+    </div>
+    <button class="btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+  </div>
+
+  <!-- ── Signup step 1 ── -->
+  <div class="view" id="viewSignup">
+    <div class="alert" id="signupAlert"></div>
+    <div class="field">
+      <label for="signupName">Full name</label>
+      <input type="text" id="signupName" placeholder="Your name" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="signupEmail">Email address</label>
+      <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="signupPassword">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="signupPassword" placeholder="Min. 8 characters"
+               autocomplete="new-password" oninput="checkStrength(this.value)" />
+        <button class="pw-toggle" type="button" onclick="togglePw('signupPassword', this)">👁</button>
+      </div>
+      <div class="pw-strength" id="pwStrength" data-level="0">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="signupConfirm">Confirm password</label>
+      <div class="pw-wrap">
+        <input type="password" id="signupConfirm" placeholder="Repeat password" autocomplete="new-password" />
+        <button class="pw-toggle" type="button" onclick="togglePw('signupConfirm', this)">👁</button>
+      </div>
+    </div>
+    <button class="btn" id="signupBtn" onclick="doSendOtp()">Continue &rarr;</button>
+  </div>
+
+  <!-- ── Signup step 2 (OTP) ── -->
+  <div class="view" id="viewOtp">
+    <button class="back-link" onclick="backToSignup()">← Back</button>
+    <div class="step-info">A 6-digit code was sent to <strong id="otpEmailLabel">—</strong></div>
+    <div class="alert" id="otpAlert"></div>
+    <label style="text-align:center;display:block">Enter verification code</label>
+    <div class="otp-boxes">
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+      <input type="number" class="otp-box" maxlength="1" min="0" max="9" />
+    </div>
+    <div class="otp-hint">
+      <span id="otpCountdown">Expires in 10:00</span>
+      &nbsp;·&nbsp;
+      <a id="resendLink" class="disabled" onclick="doResendOtp()">Resend code</a>
+    </div>
+    <button class="btn" id="otpBtn" onclick="doSignup()" style="margin-top:1.2rem">Create Account</button>
+  </div>
+
+  <div class="footer-note">IEEE Voting System &mdash; Secure Voter Portal</div>
+</div>
+
+<script>
+  const BACKEND = 'http://localhost:3001';
+
+  // ── Redirect if already logged in ────────────────────────────────────────
+  if (localStorage.getItem('voterToken')) {
+    window.location.href = 'voter-dashboard.html';
+  }
+
+  // ── Tab switching ─────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+    showView(tab === 'login' ? 'viewLogin' : 'viewSignup');
+  }
+
+  function showView(id) {
+    ['viewLogin', 'viewSignup', 'viewOtp'].forEach(v =>
+      document.getElementById(v).classList.toggle('active', v === id)
+    );
+  }
+
+  // ── Alert helpers ─────────────────────────────────────────────────────────
+  function setAlert(id, msg, type = 'error') {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = `alert ${type}`;
+  }
+  function clearAlert(id) {
+    const el = document.getElementById(id);
+    el.className = 'alert';
+    el.textContent = '';
+  }
+
+  // ── Password toggle ───────────────────────────────────────────────────────
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const show  = input.type === 'password';
+    input.type  = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁';
+  }
+
+  // ── Password strength ─────────────────────────────────────────────────────
+  function checkStrength(val) {
+    let level = 0;
+    if (val.length >= 8) level++;
+    if (/[A-Z]/.test(val)) level++;
+    if (/[0-9]/.test(val)) level++;
+    if (/[^A-Za-z0-9]/.test(val)) level++;
+    document.getElementById('pwStrength').dataset.level = level;
+  }
+
+  // ── OTP boxes auto-advance ────────────────────────────────────────────────
+  const otpBoxes = document.querySelectorAll('.otp-box');
+  otpBoxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      // keep only last digit typed (number inputs can accumulate)
+      if (box.value.length > 1) box.value = box.value.slice(-1);
+      if (box.value && i < otpBoxes.length - 1) otpBoxes[i + 1].focus();
+    });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !box.value && i > 0) otpBoxes[i - 1].focus();
+    });
+    box.addEventListener('paste', e => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text').match(/\d/g) || []).slice(0, 6);
+      digits.forEach((d, j) => { if (otpBoxes[i + j]) otpBoxes[i + j].value = d; });
+      const next = otpBoxes[Math.min(i + digits.length, otpBoxes.length - 1)];
+      next.focus();
+    });
+  });
+
+  function getOtpValue() {
+    return Array.from(otpBoxes).map(b => b.value).join('');
+  }
+
+  // ── OTP countdown timer ───────────────────────────────────────────────────
+  let countdownInterval = null;
+
+  function startCountdown(seconds = 600) {
+    clearInterval(countdownInterval);
+    document.getElementById('resendLink').classList.add('disabled');
+    const el = document.getElementById('otpCountdown');
+    let remaining = seconds;
+    const tick = () => {
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      el.textContent = `Expires in ${m}:${s}`;
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        el.textContent = 'Code expired';
+        document.getElementById('resendLink').classList.remove('disabled');
+      }
+      remaining--;
+    };
+    tick();
+    countdownInterval = setInterval(tick, 1000);
+  }
+
+  // ── Login ─────────────────────────────────────────────────────────────────
+  async function doLogin() {
+    clearAlert('loginAlert');
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) { setAlert('loginAlert', 'Please fill in all fields.'); return; }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    try {
+      const res  = await fetch(`${BACKEND}/api/voter/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('loginAlert', data.error || 'Login failed.'); return; }
+
+      localStorage.setItem('voterToken', data.token);
+      localStorage.setItem('voterName',  data.name);
+      localStorage.setItem('voterEmail', data.email);
+      window.location.href = 'voter-dashboard.html';
+    } catch {
+      setAlert('loginAlert', 'Could not reach the server.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Sign In';
+    }
+  }
+
+  // Allow Enter key on login form
+  document.getElementById('loginPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  // ── Send OTP ──────────────────────────────────────────────────────────────
+  let pendingSignup = {}; // holds { name, email, password } while on OTP step
+
+  async function doSendOtp() {
+    clearAlert('signupAlert');
+    const name     = document.getElementById('signupName').value.trim();
+    const email    = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const confirm  = document.getElementById('signupConfirm').value;
+
+    if (!name || !email || !password || !confirm) {
+      setAlert('signupAlert', 'Please fill in all fields.'); return;
+    }
+    if (password.length < 8) {
+      setAlert('signupAlert', 'Password must be at least 8 characters.'); return;
+    }
+    if (password !== confirm) {
+      setAlert('signupAlert', 'Passwords do not match.'); return;
+    }
+
+    const btn = document.getElementById('signupBtn');
+    btn.disabled = true; btn.textContent = 'Sending code…';
+    try {
+      const res  = await fetch(`${BACKEND}/api/voter/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('signupAlert', data.error || 'Failed to send OTP.'); return; }
+
+      pendingSignup = { name, email, password };
+      document.getElementById('otpEmailLabel').textContent = email;
+      otpBoxes.forEach(b => b.value = '');
+      clearAlert('otpAlert');
+      showView('viewOtp');
+      otpBoxes[0].focus();
+      startCountdown(600);
+    } catch {
+      setAlert('signupAlert', 'Could not reach the server.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Continue →';
+    }
+  }
+
+  // ── Resend OTP ────────────────────────────────────────────────────────────
+  async function doResendOtp() {
+    clearAlert('otpAlert');
+    try {
+      const res  = await fetch(`${BACKEND}/api/voter/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pendingSignup.email }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('otpAlert', data.error || 'Failed to resend.'); return; }
+      otpBoxes.forEach(b => b.value = '');
+      otpBoxes[0].focus();
+      setAlert('otpAlert', 'A new code has been sent.', 'success');
+      startCountdown(600);
+    } catch {
+      setAlert('otpAlert', 'Could not reach the server.');
+    }
+  }
+
+  // ── Complete Signup ───────────────────────────────────────────────────────
+  async function doSignup() {
+    clearAlert('otpAlert');
+    const otp = getOtpValue();
+    if (otp.length !== 6) { setAlert('otpAlert', 'Please enter the full 6-digit code.'); return; }
+
+    const btn = document.getElementById('otpBtn');
+    btn.disabled = true; btn.textContent = 'Verifying…';
+    try {
+      const res  = await fetch(`${BACKEND}/api/voter/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...pendingSignup, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setAlert('otpAlert', data.error || 'Signup failed.'); return; }
+
+      clearInterval(countdownInterval);
+      localStorage.setItem('voterToken', data.token);
+      localStorage.setItem('voterName',  data.name);
+      localStorage.setItem('voterEmail', data.email);
+      window.location.href = 'voter-dashboard.html';
+    } catch {
+      setAlert('otpAlert', 'Could not reach the server.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Create Account';
+    }
+  }
+
+  // ── Back button ───────────────────────────────────────────────────────────
+  function backToSignup() {
+    clearInterval(countdownInterval);
+    showView('viewSignup');
+    document.getElementById('tabSignup').classList.add('active');
+    document.getElementById('tabLogin').classList.remove('active');
+  }
+</script>
+</body>
+</html>

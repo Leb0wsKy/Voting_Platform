@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #f4f7ff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #1a2038;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 2rem;
+      background: #ffffff;
+      border-bottom: 2px solid #1565c0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(21,101,192,0.08);
+    }
+    .header-logo img { height: 52px; width: auto; }
+    .header-right { display: flex; align-items: center; gap: 1rem; }
+    .header-right span { font-size: 0.82rem; color: #6b7db3; }
+
+    /* ── Buttons ── */
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid #c5d5f0;
+      color: #6b7db3;
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-ghost:hover { border-color: #e53935; color: #e53935; }
+
+    .btn-primary {
+      background: #1565c0;
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.3rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s;
+    }
+    .btn-primary:hover:not(:disabled) { background: #0d47a1; box-shadow: 0 4px 12px rgba(21,101,192,0.25); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-add {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.55rem 1rem;
+      background: transparent;
+      border: 1px dashed #c5d5f0;
+      border-radius: 7px;
+      color: #9aabcc;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-add:hover { border-color: #1565c0; color: #1565c0; }
+
+    .btn-remove {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid #dce8fa;
+      border-radius: 6px;
+      color: #9aabcc;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-remove:hover { border-color: #e53935; color: #e53935; }
+
+    /* ── Views ── */
+    .view { display: none; }
+
+    /* ── Home view ── */
+    #view-home {
+      display: none;
+      flex-direction: column;
+      min-height: calc(100vh - 68px);
+    }
+
+    .home-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.8rem 2rem 1rem;
+    }
+    .home-topbar h2 { font-size: 1.05rem; font-weight: 700; color: #1a2038; }
+
+    .events-container {
+      padding: 0 2rem 3rem;
+      flex: 1;
+    }
+
+    /* empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 40vh;
+      gap: 0.5rem;
+      color: #9aabcc;
+      font-size: 0.88rem;
+    }
+    .empty-state .icon { font-size: 2rem; margin-bottom: 0.3rem; }
+
+    /* events grid */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .event-card {
+      background: #ffffff;
+      border: 1px solid #dce8fa;
+      border-radius: 10px;
+      padding: 1.2rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      box-shadow: 0 1px 4px rgba(21,101,192,0.06);
+    }
+    .event-card:hover { border-color: #1565c0; box-shadow: 0 4px 16px rgba(21,101,192,0.12); }
+
+    .event-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .event-status {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .event-status.upcoming  { background: #e3f2fd; color: #1565c0; border: 1px solid #bbdefb; }
+    .event-status.ongoing   { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .event-status.ended     { background: #f5f5f5; color: #757575; border: 1px solid #e0e0e0; }
+
+    .event-dates {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .event-dates span {
+      font-size: 0.78rem;
+      color: #9aabcc;
+    }
+    .event-dates span strong { color: #4a5a8a; font-weight: 500; }
+
+    .event-meta {
+      display: flex;
+      gap: 1.2rem;
+    }
+    .event-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .event-meta-item .val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1565c0;
+    }
+    .event-meta-item .lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9aabcc;
+    }
+
+    .event-positions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .pos-tag {
+      font-size: 0.74rem;
+      background: #e8f0fe;
+      border: 1px solid #c5d5f0;
+      border-radius: 4px;
+      padding: 0.18rem 0.5rem;
+      color: #1565c0;
+    }
+
+    /* ── Form view ── */
+    #view-form {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5rem;
+    }
+
+    .form-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.8rem;
+    }
+    .form-topbar h2 { font-size: 1.15rem; font-weight: 700; color: #1a2038; }
+
+    /* ── Cards ── */
+    .card {
+      background: #ffffff;
+      border: 1px solid #dce8fa;
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 1px 4px rgba(21,101,192,0.06);
+    }
+    .card-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9aabcc;
+      margin-bottom: 1.1rem;
+    }
+
+    /* ── Inputs ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field   { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label {
+      font-size: 0.74rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="datetime-local"] {
+      background: #f4f7ff;
+      border: 1.5px solid #c5d5f0;
+      border-radius: 7px;
+      color: #1a2038;
+      font-size: 0.92rem;
+      padding: 0.62rem 0.85rem;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    input:focus { border-color: #1565c0; box-shadow: 0 0 0 3px rgba(21,101,192,0.10); }
+    input::placeholder { color: #b0bcd8; }
+    input[type="datetime-local"] { color-scheme: light; }
+
+    /* ── Voters ── */
+    .voter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 30px;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.45rem;
+    }
+    .voter-row.header span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9aabcc;
+    }
+
+    /* ── Position cards ── */
+    .position-card {
+      background: #f4f7ff;
+      border: 1px solid #dce8fa;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+    }
+    .pos-header {
+      display: grid;
+      grid-template-columns: 1fr 30px;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+    .candidates-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9aabcc;
+      margin-bottom: 0.5rem;
+    }
+    .candidate-row {
+      display: grid;
+      grid-template-columns: 1fr 30px;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Date hint ── */
+    .date-hint {
+      font-size: 0.76rem;
+      margin-top: 0.35rem;
+      min-height: 1rem;
+      color: #c62828;
+      display: none;
+    }
+    .date-hint.visible { display: block; }
+
+    /* ── Voters toolbar ── */
+    .voters-toolbar {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+    .voters-toolbar .btn-add { margin-top: 0; flex: 1; }
+    .btn-import {
+      flex: 1;
+      margin-top: 0;
+      padding: 0.55rem 1rem;
+      background: transparent;
+      border: 1px dashed #c5d5f0;
+      border-radius: 7px;
+      color: #9aabcc;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-import:hover { border-color: #1565c0; color: #1565c0; }
+
+    /* ── Modify button on event card ── */
+    .btn-modify {
+      align-self: flex-start;
+      padding: 0.32rem 0.8rem;
+      background: transparent;
+      border: 1px solid #c5d5f0;
+      border-radius: 6px;
+      color: #6b7db3;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+      margin-top: 0.2rem;
+    }
+    .btn-modify:hover { border-color: #1565c0; color: #1565c0; }
+
+    /* ── Restricted mode banner ── */
+    .restricted-banner {
+      display: none;
+      background: #e3f2fd;
+      border: 1px solid #bbdefb;
+      border-radius: 7px;
+      padding: 0.65rem 0.95rem;
+      font-size: 0.83rem;
+      color: #1565c0;
+      margin-bottom: 1.1rem;
+    }
+
+    /* ── Alert ── */
+    .alert { border-radius: 7px; font-size: 0.84rem; padding: 0.65rem 0.9rem; margin-bottom: 1rem; display: none; }
+    .alert.error   { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #c62828; }
+    .alert.success { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #2e7d32; }
+
+    .submit-row { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+
+    /* ── Card action row ── */
+    .card-actions { display: flex; gap: 0.5rem; margin-top: 0.2rem; flex-wrap: wrap; }
+
+    .btn-follow {
+      padding: 0.32rem 0.8rem;
+      background: transparent;
+      border: 1px solid #c5d5f0;
+      border-radius: 6px;
+      color: #6b7db3;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-follow:hover { border-color: #2e7d32; color: #2e7d32; }
+
+    .btn-notify {
+      padding: 0.32rem 0.8rem;
+      background: transparent;
+      border: 1px solid #c5d5f0;
+      border-radius: 6px;
+      color: #6b7db3;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-notify:hover:not(:disabled) { border-color: #1565c0; color: #1565c0; }
+    .btn-notify:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-results {
+      padding: 0.32rem 0.8rem;
+      background: transparent;
+      border: 1px solid #c5d5f0;
+      border-radius: 6px;
+      color: #6b7db3;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-results:hover { border-color: #6a1b9a; color: #6a1b9a; }
+
+    /* ── Results modal ── */
+    .results-turnout {
+      font-size: 0.78rem;
+      color: #6b7db3;
+      padding: 0.8rem 1.4rem;
+      border-bottom: 1px solid #dce8fa;
+      flex-shrink: 0;
+    }
+    .results-turnout strong { color: #1a2038; }
+
+    .result-position { padding: 1rem 0; border-bottom: 1px solid #dce8fa; }
+    .result-position:last-child { border-bottom: none; }
+    .result-position-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1565c0;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.7rem;
+    }
+
+    .candidate-result-row { margin-bottom: 0.55rem; }
+    .candidate-result-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.28rem;
+    }
+    .candidate-result-name  { font-size: 0.85rem; color: #1a2038; }
+    .candidate-result-count { font-size: 0.78rem; color: #9aabcc; }
+    .candidate-bar-track {
+      height: 6px;
+      background: #e8f0fe;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .candidate-bar-fill {
+      height: 100%;
+      background: #90caf9;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .candidate-bar-fill.top { background: #1565c0; }
+
+    /* ── Voter status modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,30,80,0.45);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.visible { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border: 1px solid #dce8fa;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: 1rem;
+      box-shadow: 0 8px 32px rgba(21,101,192,0.18);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.4rem;
+      border-bottom: 2px solid #1565c0;
+      flex-shrink: 0;
+      background: #f4f7ff;
+    }
+    .modal-title    { font-size: 0.95rem; font-weight: 700; color: #1a2038; }
+    .modal-subtitle { font-size: 0.78rem; color: #6b7db3; margin-top: 0.2rem; }
+
+    .modal-body { overflow-y: auto; flex: 1; padding: 0.4rem 1.4rem 1rem; }
+
+    .voter-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid #e8f0fe;
+    }
+    .voter-status-row:last-child { border-bottom: none; }
+    .voter-info .voter-name  { font-size: 0.88rem; color: #1a2038; }
+    .voter-info .voter-email { font-size: 0.75rem; color: #9aabcc; margin-top: 0.1rem; }
+
+    .status-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .status-voted   { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .status-pending { background: #f5f5f5; color: #9e9e9e; border: 1px solid #e0e0e0; }
+    .status-loading { padding: 2rem; text-align: center; color: #9aabcc; font-size: 0.85rem; }
+
+    @media (max-width: 580px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .voter-row { grid-template-columns: 1fr 30px; }
+      .voter-row input:nth-child(2) { display: none; }
+      #view-form { padding: 1.2rem 1rem 4rem; }
+      header { padding: 0.6rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="header-logo">
+      <img src="../IEEE LOGO nouveau bleu.png" alt="SUP'COM IEEE Student Branch" />
+    </div>
+    <div class="header-right">
+      <span id="usernameLabel"></span>
+      <button class="btn-ghost" id="logoutBtn">Sign out</button>
+    </div>
+  </header>
+
+  <!-- ── Home view ── -->
+  <div id="view-home" class="view">
+    <div class="home-topbar">
+      <h2>Voting Events</h2>
+      <button class="btn-primary" id="openFormBtn">+ New Voting Event</button>
+    </div>
+    <div class="events-container">
+      <div id="eventsGrid"></div>
+    </div>
+  </div>
+
+  <!-- ── Create Event form ── -->
+  <div id="view-form" class="view">
+    <div class="form-topbar">
+      <h2 id="formTitle">New Voting Event</h2>
+      <button class="btn-ghost" id="cancelBtn">← Back</button>
+    </div>
+
+    <div id="formAlert" class="alert"></div>
+
+    <!-- 1 · Schedule -->
+    <div class="card">
+      <div class="card-title">Schedule</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="startDate">Start Date &amp; Time</label>
+          <input type="datetime-local" id="startDate" />
+        </div>
+        <div class="field">
+          <label for="endDate">End Date &amp; Time</label>
+          <input type="datetime-local" id="endDate" />
+          <span class="date-hint" id="dateHint">End date must be after start date.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · Eligible Voters -->
+    <div class="card">
+      <div class="card-title">Eligible Voters</div>
+      <div class="voter-row header">
+        <span>Full Name</span>
+        <span>Email Address</span>
+        <span></span>
+      </div>
+      <div id="votersList"></div>
+      <div class="voters-toolbar">
+        <button class="btn-add" id="addVoterBtn">+ Add Voter</button>
+        <button class="btn-import" id="importVotersBtn">↑ Import from .txt</button>
+        <input type="file" id="voterFileInput" accept=".txt" style="display:none" />
+      </div>
+    </div>
+
+    <!-- Restricted mode banner -->
+    <div class="restricted-banner" id="restrictedBanner">
+      ⚡ This event is <strong>ongoing</strong>. Only the end date and voters list can be modified.
+    </div>
+
+    <!-- 3 · Positions & Candidates -->
+    <div class="card" id="positionsCard">
+      <div class="card-title">Positions &amp; Candidates</div>
+      <div id="positionsList"></div>
+      <button class="btn-add" id="addPositionBtn">+ Add Position</button>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn-primary" id="submitEventBtn">Create Event</button>
+    </div>
+  </div>
+
+  <!-- ── Results Modal ── -->
+  <div class="modal-overlay" id="resultsModal">
+    <div class="modal" style="max-width:580px">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Election Results</div>
+          <div class="modal-subtitle" id="resultsEventName">—</div>
+        </div>
+        <button class="btn-remove" id="closeResultsBtn">×</button>
+      </div>
+      <div class="results-turnout" id="resultsTurnout"></div>
+      <div class="modal-body" id="resultsBody"></div>
+    </div>
+  </div>
+
+  <!-- ── Voter Status Modal ── -->
+  <div class="modal-overlay" id="voterStatusModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Voter Participation</div>
+          <div class="modal-subtitle" id="voterStatusCount">—</div>
+        </div>
+        <div style="display:flex;gap:0.6rem;align-items:center">
+          <button class="btn-ghost" id="refreshStatusBtn">↺ Refresh</button>
+          <button class="btn-remove" id="closeStatusBtn">×</button>
+        </div>
+      </div>
+      <div class="modal-body" id="voterStatusList"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const BACKEND = CONFIG.BACKEND;
+    const token    = localStorage.getItem('adminToken');
+    const username = localStorage.getItem('adminUsername') || 'Admin';
+
+    // ── Edit state ────────────────────────────────────────────────────────────
+    let editMode    = null;   // null | 'full' | 'restricted'
+    let editEventId = null;
+
+    function toDatetimeLocal(val) {
+      if (!val) return '';
+      const d   = val._seconds ? new Date(val._seconds * 1000) : new Date(val);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // ── Auth guard ────────────────────────────────────────────────────────────
+    if (!token) { window.location.href = 'index.html'; }
+
+    (async () => {
+      try {
+        const res = await fetch(`${BACKEND}/api/verify`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error();
+        document.getElementById('usernameLabel').textContent = username;
+        showView('view-home');
+        loadEvents();
+      } catch {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    })();
+
+    // ── Logout ────────────────────────────────────────────────────────────────
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    });
+
+    // ── View switching ────────────────────────────────────────────────────────
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => (v.style.display = 'none'));
+      const el = document.getElementById(id);
+      el.style.display = (id === 'view-home') ? 'flex' : 'block';
+    }
+
+    document.getElementById('openFormBtn').addEventListener('click', () => {
+      initForm();
+      showView('view-form');
+    });
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      showView('view-home');
+      loadEvents();
+    });
+
+    // ── Load & render events ──────────────────────────────────────────────────
+    async function loadEvents() {
+      const grid = document.getElementById('eventsGrid');
+      grid.innerHTML = '<div class="empty-state"><div class="icon">⏳</div><span>Loading events…</span></div>';
+      try {
+        const res = await fetch(`${BACKEND}/api/events`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error();
+        const events = await res.json();
+        renderEvents(events);
+      } catch {
+        grid.innerHTML = '<div class="empty-state"><div class="icon">⚠</div><span>Failed to load events.</span></div>';
+      }
+    }
+
+    function fmtDate(val) {
+      if (!val) return '—';
+      // Firestore returns { _seconds, _nanoseconds } or ISO string
+      const d = val._seconds ? new Date(val._seconds * 1000) : new Date(val);
+      return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function eventStatus(start, end) {
+      const now  = Date.now();
+      const s    = start._seconds ? start._seconds * 1000 : new Date(start).getTime();
+      const e    = end._seconds   ? end._seconds   * 1000 : new Date(end).getTime();
+      if (now < s)  return { label: 'Upcoming', cls: 'upcoming' };
+      if (now <= e) return { label: 'Ongoing',  cls: 'ongoing'  };
+      return          { label: 'Ended',    cls: 'ended'    };
+    }
+
+    function renderEvents(events) {
+      const grid = document.getElementById('eventsGrid');
+      if (!events.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🗳</div>
+            <span>No voting events yet.</span>
+          </div>`;
+        return;
+      }
+      grid.innerHTML = '<div class="events-grid" id="eventsGridInner"></div>';
+      const inner = document.getElementById('eventsGridInner');
+      for (const ev of events) {
+        const status = eventStatus(ev.startDate, ev.endDate);
+        const posTags = (ev.positions || []).map(p =>
+          `<span class="pos-tag">${p.name}</span>`
+        ).join('');
+        const card = document.createElement('div');
+        card.className = 'event-card';
+        card.innerHTML = `
+          <div class="event-card-header">
+            <div class="event-dates">
+              <span><strong>Start</strong> ${fmtDate(ev.startDate)}</span>
+              <span><strong>End</strong> &nbsp;&nbsp;${fmtDate(ev.endDate)}</span>
+            </div>
+            <span class="event-status ${status.cls}">${status.label}</span>
+          </div>
+          <div class="event-meta">
+            <div class="event-meta-item">
+              <span class="val">${(ev.voters || []).length}</span>
+              <span class="lbl">Voter${(ev.voters || []).length !== 1 ? 's' : ''}</span>
+            </div>
+            <div class="event-meta-item">
+              <span class="val">${(ev.positions || []).length}</span>
+              <span class="lbl">Position${(ev.positions || []).length !== 1 ? 's' : ''}</span>
+            </div>
+          </div>
+          ${posTags ? `<div class="event-positions">${posTags}</div>` : ''}
+        `;
+        if (status.cls !== 'ended') {
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          const modifyBtn = document.createElement('button');
+          modifyBtn.className   = 'btn-modify';
+          modifyBtn.textContent = 'Modify';
+          modifyBtn.addEventListener('click', () =>
+            openModifyForm(ev, status.cls === 'ongoing' ? 'restricted' : 'full')
+          );
+          actions.appendChild(modifyBtn);
+
+          if (status.cls === 'ongoing') {
+            const followBtn = document.createElement('button');
+            followBtn.className   = 'btn-follow';
+            followBtn.textContent = 'Follow Voters';
+            followBtn.addEventListener('click', () => openVoterStatus(ev));
+            actions.appendChild(followBtn);
+          }
+
+          const notifyBtn = document.createElement('button');
+          notifyBtn.className   = 'btn-notify';
+          notifyBtn.textContent = 'Notify Voters';
+          notifyBtn.addEventListener('click', () => notifyVoters(ev, notifyBtn));
+          actions.appendChild(notifyBtn);
+
+          card.appendChild(actions);
+        } else {
+          // Ended — show results button
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+          const resultsBtn = document.createElement('button');
+          resultsBtn.className   = 'btn-results';
+          resultsBtn.textContent = 'View Results';
+          resultsBtn.addEventListener('click', () => openResults(ev));
+          actions.appendChild(resultsBtn);
+          card.appendChild(actions);
+        }
+        inner.appendChild(card);
+      }
+    }
+
+    // ── Alert helpers ─────────────────────────────────────────────────────────
+    function showAlert(msg, type = 'error') {
+      const el = document.getElementById('formAlert');
+      el.textContent = msg;
+      el.className = `alert ${type}`;
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function hideAlert() {
+      const el = document.getElementById('formAlert');
+      el.className = 'alert';
+      el.textContent = '';
+    }
+
+    // ── Date validation (real-time) ────────────────────────────────────────
+    function validateDates() {
+      const startVal = document.getElementById('startDate').value;
+      const endVal   = document.getElementById('endDate').value;
+      const hint     = document.getElementById('dateHint');
+      const endInput = document.getElementById('endDate');
+      if (startVal && endVal && new Date(endVal) <= new Date(startVal)) {
+        hint.classList.add('visible');
+        endInput.style.borderColor = '#e57373';
+        return false;
+      }
+      hint.classList.remove('visible');
+      endInput.style.borderColor = '';
+      return true;
+    }
+    document.getElementById('startDate').addEventListener('change', validateDates);
+    document.getElementById('endDate').addEventListener('change', validateDates);
+
+    // ── Voters ────────────────────────────────────────────────────────────────
+    function addVoterRow(name = '', email = '') {
+      const list = document.getElementById('votersList');
+      const row  = document.createElement('div');
+      row.className = 'voter-row';
+      row.innerHTML = `
+        <input type="text"  placeholder="Full name" />
+        <input type="email" placeholder="email@example.com" />
+        <button class="btn-remove" title="Remove voter">×</button>
+      `;
+      const [nameInput, emailInput] = row.querySelectorAll('input');
+      if (name)  nameInput.value  = name;
+      if (email) emailInput.value = email;
+      row.querySelector('.btn-remove').addEventListener('click', () => {
+        if (document.getElementById('votersList').children.length > 1) row.remove();
+      });
+      list.appendChild(row);
+    }
+    document.getElementById('addVoterBtn').addEventListener('click', () => addVoterRow());
+
+    // ── Import voters from .txt ───────────────────────────────────────────────
+    document.getElementById('importVotersBtn').addEventListener('click', () => {
+      document.getElementById('voterFileInput').click();
+    });
+
+    document.getElementById('voterFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const lines = evt.target.result.split(/\r?\n/).filter(l => l.trim());
+        let imported = 0;
+        for (const line of lines) {
+          const commaIdx = line.indexOf(',');
+          if (commaIdx === -1) continue;          // skip malformed lines
+          const name  = line.slice(0, commaIdx).trim();
+          const email = line.slice(commaIdx + 1).trim();
+          if (!name || !email) continue;
+          addVoterRow(name, email);
+          imported++;
+        }
+        // Clear the single empty row if import added entries
+        if (imported > 0) {
+          const rows = document.querySelectorAll('#votersList .voter-row');
+          for (const row of rows) {
+            const [n, em] = row.querySelectorAll('input');
+            if (!n.value && !em.value) row.remove();
+          }
+        }
+        showAlert(
+          imported > 0
+            ? `${imported} voter${imported > 1 ? 's' : ''} imported successfully.`
+            : 'No valid entries found. Each line must be: Name, email@example.com',
+          imported > 0 ? 'success' : 'error'
+        );
+      };
+      reader.readAsText(file);
+      // Reset so the same file can be re-imported if needed
+      e.target.value = '';
+    });
+
+    // ── Positions & candidates ────────────────────────────────────────────────
+    function addCandidateRow(candidatesList, name = '') {
+      const row = document.createElement('div');
+      row.className = 'candidate-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Candidate name" />
+        <button class="btn-remove" title="Remove candidate">×</button>
+      `;
+      if (name) row.querySelector('input').value = name;
+      row.querySelector('.btn-remove').addEventListener('click', () => {
+        if (candidatesList.children.length > 1) row.remove();
+      });
+      candidatesList.appendChild(row);
+    }
+
+    function addPositionCard(posData = null) {
+      const list = document.getElementById('positionsList');
+      const card = document.createElement('div');
+      card.className = 'position-card';
+
+      const uid = 'cands-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      card.innerHTML = `
+        <div class="pos-header">
+          <input type="text" placeholder="Position title (e.g. President)" />
+          <button class="btn-remove" title="Remove position">×</button>
+        </div>
+        <div class="candidates-label">Candidates</div>
+        <div id="${uid}"></div>
+        <button class="btn-add add-cand-btn" style="margin-top:0.4rem">+ Add Candidate</button>
+      `;
+
+      if (posData) card.querySelector('.pos-header input').value = posData.name || '';
+
+      card.querySelector('.pos-header .btn-remove').addEventListener('click', () => {
+        if (document.getElementById('positionsList').children.length > 1) card.remove();
+      });
+
+      const candidatesList = card.querySelector(`#${uid}`);
+      card.querySelector('.add-cand-btn').addEventListener('click', () => addCandidateRow(candidatesList));
+
+      if (posData && posData.candidates && posData.candidates.length) {
+        for (const c of posData.candidates) addCandidateRow(candidatesList, c.name);
+      } else {
+        addCandidateRow(candidatesList);
+      }
+      list.appendChild(card);
+    }
+    document.getElementById('addPositionBtn').addEventListener('click', () => addPositionCard());
+
+    // ── Init form (create mode) ───────────────────────────────────────────────
+    function initForm() {
+      editMode    = null;
+      editEventId = null;
+      document.getElementById('formTitle').textContent          = 'New Voting Event';
+      document.getElementById('startDate').value                = '';
+      document.getElementById('startDate').disabled             = false;
+      document.getElementById('startDate').style.opacity        = '';
+      document.getElementById('endDate').value                  = '';
+      document.getElementById('votersList').innerHTML           = '';
+      document.getElementById('positionsList').innerHTML        = '';
+      document.getElementById('positionsCard').style.display    = '';
+      document.getElementById('restrictedBanner').style.display = 'none';
+      document.getElementById('submitEventBtn').textContent     = 'Create Event';
+      hideAlert();
+      addVoterRow();
+      addPositionCard();
+    }
+
+    // ── Open form in modify mode ──────────────────────────────────────────────
+    function openModifyForm(ev, mode) {
+      editMode    = mode;
+      editEventId = ev.id;
+
+      document.getElementById('formTitle').textContent      = 'Modify Event';
+      document.getElementById('votersList').innerHTML       = '';
+      document.getElementById('positionsList').innerHTML    = '';
+      document.getElementById('submitEventBtn').textContent = 'Save Changes';
+      hideAlert();
+
+      document.getElementById('startDate').value = toDatetimeLocal(ev.startDate);
+      document.getElementById('endDate').value   = toDatetimeLocal(ev.endDate);
+
+      for (const v of (ev.voters || [])) addVoterRow(v.name, v.email);
+      if (!ev.voters || !ev.voters.length) addVoterRow();
+
+      if (mode === 'full') {
+        for (const p of (ev.positions || [])) addPositionCard(p);
+        if (!ev.positions || !ev.positions.length) addPositionCard();
+        document.getElementById('positionsCard').style.display    = '';
+        document.getElementById('restrictedBanner').style.display = 'none';
+        document.getElementById('startDate').disabled             = false;
+        document.getElementById('startDate').style.opacity        = '';
+      } else {
+        document.getElementById('positionsCard').style.display    = 'none';
+        document.getElementById('restrictedBanner').style.display = 'block';
+        document.getElementById('startDate').disabled             = true;
+        document.getElementById('startDate').style.opacity        = '0.35';
+      }
+
+      showView('view-form');
+    }
+
+    // ── Submit (create & modify) ──────────────────────────────────────────────
+    document.getElementById('submitEventBtn').addEventListener('click', async () => {
+      hideAlert();
+
+      const startDate = document.getElementById('startDate').value;
+      const endDate   = document.getElementById('endDate').value;
+
+      if (!endDate) return showAlert('Please fill in the end date/time.');
+
+      if (editMode !== 'restricted') {
+        if (!startDate) return showAlert('Please fill in the start date/time.');
+        if (!validateDates()) return showAlert('End date must be after start date.');
+      }
+
+      // Collect voters
+      const voters = [];
+      for (const row of document.querySelectorAll('#votersList .voter-row')) {
+        const [nameInput, emailInput] = row.querySelectorAll('input');
+        const name  = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        if (!name || !email) return showAlert('Each voter row must have a name and an email.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert(`Invalid email: "${email}"`);
+        voters.push({ name, email });
+      }
+      if (voters.length === 0) return showAlert('Add at least one eligible voter.');
+
+      // Collect positions (skipped in restricted/ongoing mode)
+      const positions = [];
+      if (editMode !== 'restricted') {
+        for (const card of document.querySelectorAll('#positionsList .position-card')) {
+          const posName = card.querySelector('.pos-header input').value.trim();
+          if (!posName) return showAlert('Each position must have a title.');
+          const candidates = [];
+          for (const row of card.querySelectorAll('.candidate-row')) {
+            const name = row.querySelector('input').value.trim();
+            if (!name) return showAlert(`Position "${posName}" has an empty candidate entry.`);
+            candidates.push({ name });
+          }
+          if (candidates.length === 0) return showAlert(`Add at least one candidate to "${posName}".`);
+          positions.push({ name: posName, candidates });
+        }
+        if (positions.length === 0) return showAlert('Add at least one position.');
+      }
+
+      const btn = document.getElementById('submitEventBtn');
+      btn.disabled    = true;
+      btn.textContent = editMode ? 'Saving…' : 'Creating…';
+
+      try {
+        let res;
+        if (editMode) {
+          const payload = { endDate, voters };
+          if (editMode === 'full') { payload.startDate = startDate; payload.positions = positions; }
+          res = await fetch(`${BACKEND}/api/events/${editEventId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify(payload),
+          });
+        } else {
+          res = await fetch(`${BACKEND}/api/events`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ startDate, endDate, voters, positions }),
+          });
+        }
+
+        const data = await res.json();
+        if (!res.ok) return showAlert(data.error || (editMode ? 'Failed to update event.' : 'Failed to create event.'));
+
+        showAlert(editMode ? 'Event updated successfully!' : 'Voting event created successfully!', 'success');
+        setTimeout(() => { showView('view-home'); loadEvents(); }, 1600);
+      } catch {
+        showAlert('Could not reach the server. Is the backend running?');
+      } finally {
+        btn.disabled    = false;
+        btn.textContent = editMode ? 'Save Changes' : 'Create Event';
+      }
+    });
+
+    // ── Voter status modal ─────────────────────────────────────────────────────
+    let currentStatusEvent = null;
+
+    async function openVoterStatus(ev) {
+      currentStatusEvent = ev;
+      document.getElementById('voterStatusCount').textContent = '—';
+      document.getElementById('voterStatusList').innerHTML    = '<div class="status-loading">Loading…</div>';
+      document.getElementById('voterStatusModal').classList.add('visible');
+      await fetchVoterStatus(ev);
+    }
+
+    async function fetchVoterStatus(ev) {
+      try {
+        const res = await fetch(`${BACKEND}/api/events/${ev.id}/submissions`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error();
+        const { submittedEmails } = await res.json();
+        renderVoterStatus(ev.voters || [], submittedEmails);
+      } catch {
+        document.getElementById('voterStatusList').innerHTML = '<div class="status-loading">⚠ Failed to load.</div>';
+      }
+    }
+
+    function renderVoterStatus(voters, submittedEmails) {
+      const done = new Set(submittedEmails.map(e => e.toLowerCase()));
+      const votedCount = voters.filter(v => done.has(v.email.toLowerCase())).length;
+      document.getElementById('voterStatusCount').textContent =
+        `${votedCount} of ${voters.length} voter${voters.length !== 1 ? 's' : ''} have submitted`;
+
+      const list = document.getElementById('voterStatusList');
+      if (!voters.length) {
+        list.innerHTML = '<div class="status-loading">No voters registered.</div>';
+        return;
+      }
+      list.innerHTML = voters.map(v => {
+        const voted = done.has(v.email.toLowerCase());
+        return `
+          <div class="voter-status-row">
+            <div class="voter-info">
+              <div class="voter-name">${v.name}</div>
+              <div class="voter-email">${v.email}</div>
+            </div>
+            <span class="status-badge ${voted ? 'status-voted' : 'status-pending'}">
+              ${voted ? '✓ Voted' : '⏳ Pending'}
+            </span>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('closeStatusBtn').addEventListener('click', () => {
+      document.getElementById('voterStatusModal').classList.remove('visible');
+      currentStatusEvent = null;
+    });
+    document.getElementById('refreshStatusBtn').addEventListener('click', () => {
+      if (currentStatusEvent) fetchVoterStatus(currentStatusEvent);
+    });
+    document.getElementById('voterStatusModal').addEventListener('click', e => {
+      if (e.target.id === 'voterStatusModal') {
+        document.getElementById('voterStatusModal').classList.remove('visible');
+        currentStatusEvent = null;
+      }
+    });
+
+    // ── Results Modal ─────────────────────────────────────────────────────
+    async function openResults(ev) {
+      document.getElementById('resultsEventName').textContent = fmtDate(ev.startDate) + ' → ' + fmtDate(ev.endDate);
+      document.getElementById('resultsTurnout').innerHTML = '<span style="color:#444">Loading…</span>';
+      document.getElementById('resultsBody').innerHTML = '';
+      document.getElementById('resultsModal').classList.add('visible');
+
+      try {
+        const res = await fetch(`${BACKEND}/api/events/${ev.id}/results`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error();
+        const { results, totalSubmissions, totalVoters } = await res.json();
+
+        document.getElementById('resultsTurnout').innerHTML =
+          `<strong>${totalSubmissions}</strong> of <strong>${totalVoters}</strong> registered voter${totalVoters !== 1 ? 's' : ''} participated`;
+
+        const body = document.getElementById('resultsBody');
+        if (!results.length) {
+          body.innerHTML = '<div class="status-loading">No positions found.</div>';
+          return;
+        }
+
+        body.innerHTML = results.map(pos => {
+          const total = pos.candidates.reduce((s, c) => s + c.count, 0);
+          const maxCount = pos.candidates[0]?.count || 0;
+          const candidateRows = pos.candidates.map((c, i) => {
+            const pct = total > 0 ? Math.round((c.count / total) * 100) : 0;
+            return `
+              <div class="candidate-result-row">
+                <div class="candidate-result-label">
+                  <span class="candidate-result-name">${c.name}</span>
+                  <span class="candidate-result-count">${c.count} vote${c.count !== 1 ? 's' : ''} &mdash; ${pct}%</span>
+                </div>
+                <div class="candidate-bar-track">
+                  <div class="candidate-bar-fill${i === 0 && c.count > 0 ? ' top' : ''}" style="width:${pct}%"></div>
+                </div>
+              </div>`;
+          }).join('');
+          return `
+            <div class="result-position">
+              <div class="result-position-name">${pos.name}</div>
+              ${candidateRows || '<div class="candidate-result-name" style="color:#444;font-size:0.8rem">No candidates</div>'}
+            </div>`;
+        }).join('');
+      } catch {
+        document.getElementById('resultsTurnout').innerHTML = '';
+        document.getElementById('resultsBody').innerHTML = '<div class="status-loading">⚠ Failed to load results.</div>';
+      }
+    }
+
+    document.getElementById('closeResultsBtn').addEventListener('click', () => {
+      document.getElementById('resultsModal').classList.remove('visible');
+    });
+    document.getElementById('resultsModal').addEventListener('click', e => {
+      if (e.target.id === 'resultsModal') {
+        document.getElementById('resultsModal').classList.remove('visible');
+      }
+    });
+
+    // ── Notify Voters ─────────────────────────────────────────────────────────
+    async function notifyVoters(ev, btn) {
+      const count = (ev.voters || []).length;
+      if (!count) { alert('No voters registered for this event.'); return; }
+      if (!confirm(`Send notification emails to all ${count} registered voter${count !== 1 ? 's' : ''}?`)) return;
+
+      btn.disabled    = true;
+      btn.textContent = 'Sending…';
+
+      try {
+        const res = await fetch(`${BACKEND}/api/events/${ev.id}/notify`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+
+        const msg = data.failed.length
+          ? `✓ Sent to ${data.sent}. Failed: ${data.failed.join(', ')}`
+          : `✓ Emails sent to all ${data.sent} voter${data.sent !== 1 ? 's' : ''}.`;
+        alert(msg);
+      } catch (e) {
+        alert('⚠ ' + (e.message || 'Could not send emails. Check server logs.'));
+      } finally {
+        btn.disabled    = false;
+        btn.textContent = 'Notify Voters';
+      }
+    }
+  </script>
+</body>
+</html>
