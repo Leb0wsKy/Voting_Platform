@@ -470,9 +470,9 @@
 <script src="config.js"></script>
 <script>
   const BACKEND = CONFIG.BACKEND;
-  const token   = localStorage.getItem('voterToken');
-  const name    = localStorage.getItem('voterName')  || '';
-  const email   = localStorage.getItem('voterEmail') || '';
+  const token   = sessionStorage.getItem('voterToken');
+  const name    = sessionStorage.getItem('voterName')  || '';
+  const email   = sessionStorage.getItem('voterEmail') || '';
 
   // ── Auth guard ────────────────────────────────────────────────────────────
   if (!token) window.location.href = 'voter-login.html';
@@ -487,9 +487,9 @@
   }
 
   function logout() {
-    localStorage.removeItem('voterToken');
-    localStorage.removeItem('voterName');
-    localStorage.removeItem('voterEmail');
+    sessionStorage.removeItem('voterToken');
+    sessionStorage.removeItem('voterName');
+    sessionStorage.removeItem('voterEmail');
     window.location.href = 'voter-login.html';
   }
 

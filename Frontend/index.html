@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -242,8 +242,8 @@
 <script>
   const BACKEND = CONFIG.BACKEND;
 
-  if (localStorage.getItem('adminToken')) window.location.href = 'dashboard.html';
-  if (localStorage.getItem('voterToken')) window.location.href = 'voter-dashboard.html';
+  if (sessionStorage.getItem('adminToken')) window.location.href = 'dashboard.html';
+  if (sessionStorage.getItem('voterToken')) window.location.href = 'voter-dashboard.html';
 
   function switchTab(tab) {
     document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
@@ -340,13 +340,13 @@
       if (!res.ok) { setAlert('loginAlert', data.error || 'Invalid credentials.'); return; }
 
       if (data.role === 'admin') {
-        localStorage.setItem('adminToken',    data.token);
-        localStorage.setItem('adminUsername', data.username);
+        sessionStorage.setItem('adminToken',    data.token);
+        sessionStorage.setItem('adminUsername', data.username);
         window.location.href = 'dashboard.html';
       } else {
-        localStorage.setItem('voterToken', data.token);
-        localStorage.setItem('voterName',  data.name);
-        localStorage.setItem('voterEmail', data.email);
+        sessionStorage.setItem('voterToken', data.token);
+        sessionStorage.setItem('voterName',  data.name);
+        sessionStorage.setItem('voterEmail', data.email);
         window.location.href = 'voter-dashboard.html';
       }
     } catch(e) {
@@ -431,9 +431,9 @@
       const data = await res.json();
       if (!res.ok) { setAlert('otpAlert', data.error || 'Signup failed.'); return; }
       clearInterval(countdownInterval);
-      localStorage.setItem('voterToken', data.token);
-      localStorage.setItem('voterName',  data.name);
-      localStorage.setItem('voterEmail', data.email);
+      sessionStorage.setItem('voterToken', data.token);
+      sessionStorage.setItem('voterName',  data.name);
+      sessionStorage.setItem('voterEmail', data.email);
       window.location.href = 'voter-dashboard.html';
     } catch(e) {
       setAlert('otpAlert', 'Could not reach the server.');

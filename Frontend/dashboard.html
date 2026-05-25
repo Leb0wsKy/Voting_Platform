@@ -664,8 +664,8 @@
   <script src="config.js"></script>
   <script>
     const BACKEND = CONFIG.BACKEND;
-    const token    = localStorage.getItem('adminToken');
-    const username = localStorage.getItem('adminUsername') || 'Admin';
+    const token    = sessionStorage.getItem('adminToken');
+    const username = sessionStorage.getItem('adminUsername') || 'Admin';
 
     // ── Edit state ────────────────────────────────────────────────────────────
     let editMode    = null;   // null | 'full' | 'restricted'
@@ -691,14 +691,14 @@
         showView('view-home');
         loadEvents();
       } catch {
-        localStorage.clear();
+        sessionStorage.clear();
         window.location.href = 'index.html';
       }
     })();
 
     // ── Logout ────────────────────────────────────────────────────────────────
     document.getElementById('logoutBtn').addEventListener('click', () => {
-      localStorage.clear();
+      sessionStorage.clear();
       window.location.href = 'index.html';
     });
 
@@ -1251,10 +1251,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed');
 
-        const msg = data.failed.length
-          ? `✓ Sent to ${data.sent}. Failed: ${data.failed.join(', ')}`
-          : `✓ Emails sent to all ${data.sent} voter${data.sent !== 1 ? 's' : ''}.`;
-        alert(msg);
+        alert(`✓ Sending emails to ${data.queued} voter${data.queued !== 1 ? 's' : ''} in the background.`);
       } catch (e) {
         alert('⚠ ' + (e.message || 'Could not send emails. Check server logs.'));
       } finally {

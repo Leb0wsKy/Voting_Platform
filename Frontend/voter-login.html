@@ -316,7 +316,7 @@
   const BACKEND = 'http://localhost:3001';
 
   // ── Redirect if already logged in ────────────────────────────────────────
-  if (localStorage.getItem('voterToken')) {
+  if (sessionStorage.getItem('voterToken')) {
     window.location.href = 'voter-dashboard.html';
   }
 
@@ -428,9 +428,9 @@
       const data = await res.json();
       if (!res.ok) { setAlert('loginAlert', data.error || 'Login failed.'); return; }
 
-      localStorage.setItem('voterToken', data.token);
-      localStorage.setItem('voterName',  data.name);
-      localStorage.setItem('voterEmail', data.email);
+      sessionStorage.setItem('voterToken', data.token);
+      sessionStorage.setItem('voterName',  data.name);
+      sessionStorage.setItem('voterEmail', data.email);
       window.location.href = 'voter-dashboard.html';
     } catch {
       setAlert('loginAlert', 'Could not reach the server.');
@@ -527,9 +527,9 @@
       if (!res.ok) { setAlert('otpAlert', data.error || 'Signup failed.'); return; }
 
       clearInterval(countdownInterval);
-      localStorage.setItem('voterToken', data.token);
-      localStorage.setItem('voterName',  data.name);
-      localStorage.setItem('voterEmail', data.email);
+      sessionStorage.setItem('voterToken', data.token);
+      sessionStorage.setItem('voterName',  data.name);
+      sessionStorage.setItem('voterEmail', data.email);
       window.location.href = 'voter-dashboard.html';
     } catch {
       setAlert('otpAlert', 'Could not reach the server.');
