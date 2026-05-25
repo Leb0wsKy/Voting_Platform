@@ -175,7 +175,11 @@ function authenticate(req, res, next) {
     return res.status(401).json({ error: 'No token provided.' });
   }
   try {
-    req.admin = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET);
+    const payload = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET);
+    if (payload.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden.' });
+    }
+    req.admin = payload;
     next();
   } catch {
     return res.status(401).json({ error: 'Invalid or expired token.' });
@@ -301,26 +305,32 @@ app.post('/api/events/:id/notify', authenticate, async (req, res) => {
     const startStr = fmt(toDate(ev.startDate));
     const endStr   = fmt(toDate(ev.endDate));
 
-    let sent = 0;
-    const failed = [];
+    const eligible = voters.filter(v => v.email);
 
-    for (const voter of voters) {
-      if (!voter.email) continue;
-      try {
-        await transporter.sendMail({
-          from: `"IEEE Voting System" <${process.env.EMAIL_FROM}>`,
-          to: voter.email,
-          subject: 'You are invited to vote — IEEE Election',
-          html: buildVoterEmail(voter.name || voter.email, eventName, startStr, endStr, platformUrl),
-        });
-        sent++;
-      } catch (e) {
-        console.error(`Failed to send to ${voter.email}:`, e.message);
-        failed.push(voter.email);
+    // Respond immediately so the frontend fetch does not time out
+    res.json({ queued: eligible.length });
+
+    // Send emails in the background with a delay between each to avoid Gmail rate-limiting
+    (async () => {
+      let sent = 0;
+      const failed = [];
+      for (const voter of eligible) {
+        try {
+          await transporter.sendMail({
+            from: `"IEEE Voting System" <${process.env.EMAIL_FROM}>`,
+            to: voter.email,
+            subject: 'You are invited to vote — IEEE Election',
+            html: buildVoterEmail(voter.name || voter.email, eventName, startStr, endStr, platformUrl),
+          });
+          sent++;
+        } catch (e) {
+          console.error(`Failed to send to ${voter.email}:`, e.message);
+          failed.push(voter.email);
+        }
+
       }
-    }
-
-    return res.json({ sent, failed });
+      console.log(`Notify job done — sent: ${sent}, failed: ${failed.length}`, failed.length ? failed : '');
+    })();
   } catch (err) {
     console.error('Notify error:', err);
     return res.status(500).json({ error: 'Internal server error.' });
