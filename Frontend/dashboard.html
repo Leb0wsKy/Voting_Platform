@@ -1034,8 +1034,12 @@
       hideAlert();
 
       const eventName = document.getElementById('eventName').value.trim();
-      const startDate = document.getElementById('startDate').value;
-      const endDate   = document.getElementById('endDate').value;
+      const startRaw  = document.getElementById('startDate').value;
+      const endRaw    = document.getElementById('endDate').value;
+      // Convert local datetime-local string to UTC ISO so the backend (Heroku/UTC)
+      // stores the correct time regardless of the admin's browser timezone.
+      const startDate = startRaw ? new Date(startRaw).toISOString() : '';
+      const endDate   = endRaw   ? new Date(endRaw).toISOString()   : '';
 
       if (!endDate) return showAlert('Please fill in the end date/time.');
 
